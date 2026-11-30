@@ -15,7 +15,7 @@ const ITEMS: { to: string; kn: string; icon: IconName; end?: boolean }[] = [
 export function BottomNav() {
   return (
     <nav aria-label="Quick links"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-navy-700 bg-navy-900 pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/15 bg-navy-700 pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {ITEMS.map((it) => {
           const Icon = Icons[it.icon];
