@@ -1,6 +1,7 @@
 // PublicLayout.tsx — masthead (navy band + gold rule), responsive nav, content, footer.
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { PageTransition } from './PageTransition';
 import { PageSuspense } from '@/components/PageSuspense';
 import { cn } from '@/lib/cn';
 import { buttonClass } from '@/components/ui';
@@ -26,7 +27,7 @@ export function PublicLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
-      <header className="sticky top-0 z-40 bg-navy-900 text-white">
+      <header className="sticky top-0 z-40 masthead-flow text-white">
         <div className="flag-stripe" />
         <div className="container-content flex items-center gap-3 py-3">
           <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
@@ -47,7 +48,7 @@ export function PublicLayout() {
                 end={item.to === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'relative whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium text-navy-100 transition-colors hover:bg-navy-800 hover:text-white',
+                    'relative whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white',
                     // current page: gold bar under the label
                     "after:absolute after:inset-x-2.5 after:-bottom-0.5 after:h-[3px] after:rounded-full after:content-['']",
                     isActive ? 'text-white after:bg-gold-400' : 'hover:after:bg-navy-400',
@@ -79,7 +80,7 @@ export function PublicLayout() {
         </div>
         <div className="h-[3px] w-full bg-gold-500" />
         {open && (
-          <nav id="mobile-nav" className="border-t border-navy-800 bg-navy-900 xl:hidden" aria-label="Mobile">
+          <nav id="mobile-nav" className="border-t border-white/15 bg-navy-700 xl:hidden" aria-label="Mobile">
             <div className="container-content flex flex-col py-2">
               {NAV.map((item) => (
                 <NavLink
@@ -103,7 +104,7 @@ export function PublicLayout() {
       </header>
 
       <main className="flex-1">
-        <PageSuspense><Outlet /></PageSuspense>
+        <PageTransition><PageSuspense><Outlet /></PageSuspense></PageTransition>
       </main>
 
       <footer className="mt-16 border-t border-line bg-mist">
