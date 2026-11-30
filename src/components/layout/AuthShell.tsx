@@ -13,7 +13,7 @@ export function AuthShell({ title, subtitle, children, footer }: {
   return (
     <div className="grid min-h-screen bg-mist lg:grid-cols-2">
       {/* brand side */}
-      <div className="hidden flex-col justify-between bg-navy-900 p-10 text-white lg:flex">
+      <div className="hidden flex-col justify-between masthead-flow p-10 text-white lg:flex">
         <Link to="/" className="flex items-center gap-3">
           <Emblem />
           <span className="font-display text-lg font-bold">{L.org_short}</span>
