@@ -22,6 +22,7 @@ import { queryClient } from './lib/query-client';
 import { router } from './router';
 import { AuthProvider } from './context/AuthContext';
 import { Toaster } from './components/ui';
+import { ScrollReveal } from './components/ScrollReveal';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
@@ -30,6 +31,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
         <RouterProvider router={router} />
       </AuthProvider>
       <Toaster />
+      <ScrollReveal />
     </QueryClientProvider>
   </React.StrictMode>,
 );
