@@ -1,5 +1,6 @@
 // DashboardLayout.tsx — authenticated operator shell with a simple responsive sidebar.
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { PageTransition } from './PageTransition';
 import { PageSuspense } from '@/components/PageSuspense';
 import { SideNav, type SideNavGroup } from './SideNav';
 import { BottomNav } from './BottomNav';
@@ -48,7 +49,7 @@ export function DashboardLayout() {
 
   return (
     <div className="min-h-screen bg-mist">
-      <header className="bg-navy-900 text-white">
+      <header className="masthead-flow text-white">
         <div className="flag-stripe" />
         <div className="container-content flex items-center gap-3 py-3">
           <Emblem size={36} />
@@ -80,7 +81,7 @@ export function DashboardLayout() {
           <SideNav groups={GROUPS} label="Operator" />
         </aside>
         <main className="min-w-0">
-          <PageSuspense><Outlet /></PageSuspense>
+          <PageTransition><PageSuspense><Outlet /></PageSuspense></PageTransition>
         </main>
       </div>
       {/* room for the bottom bar on phones */}
