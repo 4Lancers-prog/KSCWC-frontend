@@ -23,7 +23,7 @@ export function RouteError() {
         )}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button type="button" onClick={() => window.location.reload()}
-            className="inline-flex min-h-11 items-center rounded-lg border border-navy-700 bg-navy-600 px-5 pt-[11px] pb-[5px] font-semibold text-white shadow-[0_3px_0_0_#0a2150] hover:bg-navy-500">
+            className="inline-flex min-h-11 items-center rounded-lg border border-navy-700 bg-navy-600 px-5 pt-[11px] pb-[5px] font-semibold text-white shadow-[0_3px_0_0_#261a12] hover:bg-navy-500">
             ಮರುಲೋಡ್ · Reload
           </button>
           <a href="/" className="inline-flex min-h-11 items-center rounded-lg border-[1.5px] border-navy-300 bg-white px-5 pt-[11px] pb-[5px] font-semibold text-navy-800 shadow-[0_3px_0_0_#aec6ee] hover:bg-navy-50">
