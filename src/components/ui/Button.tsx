@@ -16,6 +16,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
+  'btn-sheen relative overflow-hidden ' +
   'inline-flex select-none items-center justify-center gap-2 rounded-lg font-semibold leading-tight ' +
   'transition-[background-color,border-color,color,box-shadow,transform] duration-100 ' +
   // press: drop by the edge height, edge shrinks
