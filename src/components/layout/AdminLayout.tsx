@@ -2,6 +2,7 @@
 // Sidebar: shared blue SideNav. Nav badges are live (polled) so new sign-ups, UPI top-ups and applications from users
 // show up without reloading.
 import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { PageTransition } from './PageTransition';
 import { PageSuspense } from '@/components/PageSuspense';
 import { ServerVersionBanner } from '@/components/ServerVersionBanner';
 import { Emblem } from '@/components/Emblem';
@@ -58,7 +59,7 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-mist">
-      <header className="bg-navy-950 text-white">
+      <header className="masthead-flow text-white">
         <div className="flag-stripe" />
         <div className="container-content flex items-center gap-3 py-3">
           <Emblem size={34} />
@@ -74,7 +75,7 @@ export function AdminLayout() {
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
           <SideNav groups={groups} label="Admin" />
         </aside>
-        <main className="min-w-0"><PageSuspense><Outlet /></PageSuspense></main>
+        <main className="min-w-0"><PageTransition><PageSuspense><Outlet /></PageSuspense></PageTransition></main>
       </div>
     </div>
   );
