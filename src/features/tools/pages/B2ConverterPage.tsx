@@ -60,7 +60,7 @@ export function B2ConverterPage() {
     if (!img || !cc || !ib) return;
     const ctx = cc.getContext('2d')!;
     ctx.clearRect(0, 0, cc.width, cc.height);
-    ctx.fillStyle = '#0e2c59';
+    ctx.fillStyle = '#2a1b12';
     ctx.fillRect(0, 0, cc.width, cc.height);
     ctx.drawImage(img, ib.x, ib.y, ib.w, ib.h);
     if (!crop) return;
