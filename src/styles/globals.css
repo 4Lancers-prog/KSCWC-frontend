@@ -71,17 +71,19 @@
   /* Clickable card ("tile"): border + raised bottom edge + round "open" badge (.tile-open). */
   .tile {
     @apply relative flex flex-col rounded-xl2 border bg-white p-5 text-left;
-    border-color: #c9d4e5;
+    border-color: #ead9c9;
     box-shadow: 0 3px 0 0 theme('colors.navy.100');
-    transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.18s;
   }
   .tile:hover {
+    transform: translateY(-6px) scale(1.015);
     border-color: theme('colors.navy.400');
-    box-shadow: 0 3px 0 0 theme('colors.navy.400');
+    box-shadow: 0 8px 0 0 theme('colors.navy.400'), 0 22px 44px rgba(194, 65, 12, 0.18);
   }
   .tile:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 0 theme('colors.navy.400');
+    transform: translateY(0) scale(0.995);
+    box-shadow: 0 2px 0 0 theme('colors.navy.400');
   }
   .tile-open {
     @apply grid h-9 w-9 shrink-0 place-items-center rounded-full bg-navy-50 text-navy-700;
@@ -168,3 +170,96 @@
 }
 .animate-fade-up { animation: kscwc-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .animate-fade-in { animation: kscwc-fade-in 0.4s ease-out both; }
+
+/* Content rises in on load / route change. Transform+opacity only → GPU-composited, no layout
+   shift (CLS-safe) and no per-frame JS, so it stays fast. */
+@keyframes kscwc-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-rise { animation: kscwc-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Optional stagger: direct children appear in sequence (used on tile/card grids). */
+.stagger > * { animation: kscwc-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0.03s; }
+.stagger > *:nth-child(2) { animation-delay: 0.08s; }
+.stagger > *:nth-child(3) { animation-delay: 0.13s; }
+.stagger > *:nth-child(4) { animation-delay: 0.18s; }
+.stagger > *:nth-child(5) { animation-delay: 0.23s; }
+.stagger > *:nth-child(6) { animation-delay: 0.28s; }
+.stagger > *:nth-child(n + 7) { animation-delay: 0.32s; }
+
+/* Hover-lift any element (e.g. image cards) without the keycap edge. */
+.hover-raise { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s; }
+.hover-raise:hover { transform: translateY(-3px); box-shadow: theme('boxShadow.lift'); }
+
+/* A slow light sheen that sweeps across a brand surface (apply to a masthead/accent element). */
+.brand-sheen { position: relative; overflow: hidden; }
+.brand-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.14) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: kscwc-sheen 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes kscwc-sheen {
+  0% { background-position: 150% 0; }
+  100% { background-position: -150% 0; }
+}
+
+/* ── Rich motion layer (all GPU-composited; disabled under prefers-reduced-motion) ───────────── */
+
+/* Route crossfade (opacity only — layers cleanly over the per-element reveals). */
+@keyframes kscwc-page { from { opacity: 0; } to { opacity: 1; } }
+.animate-page { animation: kscwc-page 0.35s ease-out both; }
+
+/* Scroll-reveal: blocks slide + scale into view as they enter the viewport, staggered by the
+   --reveal-delay the engine sets per sibling. The engine only runs when motion is allowed and
+   has a safety timeout, so content is never left hidden. */
+.reveal-init {
+  opacity: 0;
+  transform: translateY(32px) scale(0.98);
+  will-change: opacity, transform;
+}
+.reveal-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-init { opacity: 1 !important; transform: none !important; }
+}
+
+/* Living header gradient — a warm orange flow that keeps the mastheads feeling alive. */
+.masthead-flow {
+  background-image: linear-gradient(115deg, #c2410c 0%, #9a3412 28%, #e85d14 55%, #b23810 78%, #c2410c 100%);
+  background-size: 280% 280%;
+  animation: kscwc-flow 14s ease-in-out infinite;
+}
+@keyframes kscwc-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Shine sweep across coloured buttons on hover (paired with Button's relative/overflow-hidden). */
+.btn-sheen::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  transform: translateX(-180%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+.btn-sheen:hover::before { transform: translateX(260%) skewX(-18deg); }
+
+/* Chips & links get a touch more life. */
+.chip:hover { transform: translateY(-2px); }
