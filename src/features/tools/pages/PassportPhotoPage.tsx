@@ -15,8 +15,32 @@ import {
 const W = 1800;
 const H = 1200;
 const MM_PX = 300 / 25.4; // 300 DPI
-type SizeMode = 'reduced' | 'standard';
+// 4×6 inch sheet usable area in mm (small safety margin so edge photos aren't clipped by printers).
+const SHEET_W_MM = 152.4;
+const SHEET_H_MM = 101.6;
+const MARGIN_MM = 3;
+const GAP_MM = 1.2; // gap between photos, in mm
+
+type SizeMode = 'passport' | 'standard' | 'visa2x2';
 type BgMode = 'original' | 'white' | 'blue' | 'custom' | 'remove';
+
+// True physical photo sizes. The sheet layout is derived from these — photos are always drawn at
+// their exact mm size (never stretched to fill the sheet), so they print true-to-size.
+const PHOTO_MM: Record<SizeMode, { w: number; h: number; label: string }> = {
+  passport: { w: 35, h: 45, label: '35 × 45 mm (passport)' },
+  standard: { w: 50, h: 50, label: '50 × 50 mm (2×2 in visa)' },
+  visa2x2: { w: 51, h: 51, label: '51 × 51 mm (US 2×2 in)' },
+};
+
+/** How many columns × rows of a given photo size physically fit on the 4×6 sheet at true size. */
+function gridFor(mode: SizeMode): { cols: number; rows: number; count: number } {
+  const { w, h } = PHOTO_MM[mode];
+  const usableW = SHEET_W_MM - 2 * MARGIN_MM;
+  const usableH = SHEET_H_MM - 2 * MARGIN_MM;
+  const cols = Math.max(1, Math.floor((usableW + GAP_MM) / (w + GAP_MM)));
+  const rows = Math.max(1, Math.floor((usableH + GAP_MM) / (h + GAP_MM)));
+  return { cols, rows, count: cols * rows };
+}
 
 export function PassportPhotoPage() {
   const sheetRef = useRef<HTMLCanvasElement>(null);
@@ -27,7 +51,7 @@ export function PassportPhotoPage() {
 
   const [hasImage, setHasImage] = useState(false);
   const [fileName, setFileName] = useState('passport-photo');
-  const [sizeMode, setSizeMode] = useState<SizeMode>('reduced');
+  const [sizeMode, setSizeMode] = useState<SizeMode>('passport');
   const [bgMode, setBgMode] = useState<BgMode>('original');
   const [customBg, setCustomBg] = useState('#ffffff');
   const [tolerance, setTolerance] = useState(35);
@@ -131,14 +155,13 @@ export function PassportPhotoPage() {
       return;
     }
     const source = ensureProcessed();
-    const standard = sizeMode === 'standard';
-    const pw = (standard ? 35 : 28) * MM_PX;
-    const ph = (standard ? 45 : 36) * MM_PX;
-    const cols = 4;
-    const rows = 2;
-    const gap = standard ? 16 : 22;
-    const totalW = cols * pw + gap;
-    const totalH = rows * ph + gap * (rows - 1);
+    const { cols, rows } = gridFor(sizeMode); // how many actually fit at TRUE physical size
+    const pw = PHOTO_MM[sizeMode].w * MM_PX;
+    const ph = PHOTO_MM[sizeMode].h * MM_PX;
+    const gap = 14;
+    // true-size tiles, centred; never scaled to "fill" the sheet (that is what broke the size)
+    const totalW = cols * pw + (cols - 1) * gap;
+    const totalH = rows * ph + (rows - 1) * gap;
     const startX = (W - totalW) / 2;
     const startY = (H - totalH) / 2;
     for (let r = 0; r < rows; r++) {
@@ -198,13 +221,14 @@ export function PassportPhotoPage() {
     processedRef.current = null;
   }
 
-  const layoutLabel = `8 photos · ${sizeMode === 'standard' ? '35×45' : '28×36'} mm Portrait`;
+  const grid = gridFor(sizeMode);
+  const layoutLabel = `${grid.count} photos · ${PHOTO_MM[sizeMode].label}`;
 
   return (
     <div>
       <div className="gold-rule mb-3" />
       <h1 className="font-display text-2xl text-navy-900">ಪಾಸ್‌ಪೋರ್ಟ್ ಫೋಟೋ ಮೇಕರ್</h1>
-      <p className="text-sm text-slate2">Passport photo maker · 4 × 6 inch sheet · 8 photos · 300 DPI</p>
+      <p className="text-sm text-slate2">Passport photo maker · 4 × 6 inch sheet · true-size photos · 300 DPI</p>
 
       <div className="mt-4 rounded-lg bg-navy-50 px-4 py-3 text-sm text-navy-800 ring-1 ring-inset ring-navy-100">
         ಚಿತ್ರ ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿಯೇ ಪ್ರಕ್ರಿಯೆಯಾಗುತ್ತದೆ; ಸರ್ವರ್‌ಗೆ ಅಪ್‌ಲೋಡ್ ಆಗುವುದಿಲ್ಲ.
@@ -228,8 +252,9 @@ export function PassportPhotoPage() {
 
           <FormField id="sizeMode" label="2. ಫೋಟೋ ಗಾತ್ರ" helper="Photo size">
             <Select id="sizeMode" value={sizeMode} onChange={(e) => setSizeMode(e.target.value as SizeMode)}>
-              <option value="reduced">28 × 36 mm — 8 photos fit</option>
-              <option value="standard">35 × 45 mm Standard — 8 photos</option>
+              <option value="passport">35 × 45 mm — passport ({gridFor('passport').count} per 4×6)</option>
+              <option value="standard">50 × 50 mm — 2×2 inch ({gridFor('standard').count} per 4×6)</option>
+              <option value="visa2x2">51 × 51 mm — US 2×2 inch ({gridFor('visa2x2').count} per 4×6)</option>
             </Select>
           </FormField>
 
@@ -319,9 +344,7 @@ export function PassportPhotoPage() {
             <canvas ref={sheetRef} width={W} height={H} className="mx-auto block h-auto w-full rounded-lg bg-white shadow-card" />
           </div>
           <div className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-inset ring-amber-100">
-            {sizeMode === 'standard'
-              ? '35×45 mm Portrait — 4 columns × 2 rows on one 4×6 sheet.'
-              : '28×36 mm Portrait — 4 photos per row, 2 rows (8 total).'}
+            {`${PHOTO_MM[sizeMode].label} — ${grid.cols} × ${grid.rows} = ${grid.count} photos at true size on one 4×6 inch sheet.`}
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
